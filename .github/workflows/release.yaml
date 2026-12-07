@@ -200,7 +200,13 @@ jobs:
       - name: Build and upload darwin arm64
         run: |
           TAG_NAME="${{ steps.branch.outputs.tag_name }}"
-          git clone -b main https://github.com/shaowenchen/ops-manifests.git ops-manifests
+          # .goreleaser.yml 的 before-hook 已经 clone 过 ops-manifests，这里复用而不是再 clone 一次
+          if [ -d ops-manifests/.git ]; then
+            git -C ops-manifests fetch --quiet origin main
+            git -C ops-manifests reset --hard --quiet origin/main
+          else
+            git clone -b main https://github.com/shaowenchen/ops-manifests.git ops-manifests
+          fi
           BUILD_DATE=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
           GIT_COMMIT=$(git rev-parse --short HEAD)
           CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build \
