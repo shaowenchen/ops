@@ -30,7 +30,7 @@ docs/_book
 .env
 web/node_modules
 web/dist
-web/yarn.lock
+# web/yarn.lock 已入库：锁文件必须跟着代码走（2026-12-07）
 web/vite.config.js
 
 # GoReleaser local build artifacts

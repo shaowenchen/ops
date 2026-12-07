@@ -76,7 +76,8 @@ build-server:
 	GO111MODULE=on CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} go build -o bin/ops-server cmd/server/main.go
 
 build-web:
-	cd web && yarn && yarn build
+	# 用冻结锁文件安装：依赖版本浮动正是 12-07 那次 web 构建挂掉的原因
+	cd web && yarn install --frozen-lockfile --non-interactive && yarn build
 
 .PHONY: run
 run: manifests generate fmt vet ## Run a controller from your host.
