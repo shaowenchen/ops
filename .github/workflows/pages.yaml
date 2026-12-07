@@ -45,6 +45,46 @@ jobs:
           cp ./charts/artifacthub-repo.yml ./docs/_book/charts/
           cp ./charts/index.yaml ./docs/_book/charts/
 
+      - name: Root page to Chinese docs
+        run: |
+          cd docs/_book
+          # 根路径不再放 GitBook 的「Choose a language」空页（会被搜索判成空白页），
+          # 直接跳中文文档，并用 canonical 指明真正内容所在。
+          cat > index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="zh-CN">
+          <head>
+          <meta charset="utf-8">
+          <title>Ops 文档</title>
+          <link rel="canonical" href="https://www.chenshaowen.com/ops/zh/">
+          <meta name="robots" content="index,follow">
+          <meta http-equiv="refresh" content="0; url=zh/">
+          <script>location.replace('zh/' + location.search + location.hash);</script>
+          <style>body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:4rem auto;max-width:28rem;line-height:1.7;color:#333}a{color:#0366d6}</style>
+          </head>
+          <body>
+          <h1>Ops 文档</h1>
+          <p>正在打开中文文档… 若没有自动跳转，请点 <a href="zh/">中文文档</a>。</p>
+          <p>English docs: <a href="en/">English</a></p>
+          </body>
+          </html>
+          HTML
+          # 中文各页右上角补一个 English 切换（GitBook 多语言书默认没有）
+          python3 - <<'PY'
+          import glob
+          link = '<a class="ops-lang-switch" href="/ops/en/" style="float:right;margin:12px 16px 0 0;font-size:14px;">English</a>'
+          n = 0
+          for f in glob.glob('zh/**/*.html', recursive=True):
+              s = open(f, encoding='utf-8').read()
+              if 'ops-lang-switch' in s or 'class="book-header"' not in s:
+                  continue
+              s = s.replace('<div class="book-header" role="navigation">',
+                            '<div class="book-header" role="navigation">' + link, 1)
+              open(f, 'w', encoding='utf-8').write(s)
+              n += 1
+          print('已为 %d 个中文页面加上 English 切换' % n)
+          PY
+
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v3
         with:
