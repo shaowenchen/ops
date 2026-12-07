@@ -2,7 +2,11 @@ FROM shaowenchen/builder-golang:1.24 AS builder
 COPY . .
 RUN make build-server
 
-FROM shaowenchen/builder-node:18 AS builder-web
+# web 依赖里 @vueuse/core@15 要求 node >= 22，builder-node:18 装不上；
+# 这里改用官方 node:22，并显式装 yarn 1.x（仓库 yarn.lock 是 v1 格式）。
+FROM node:22-bookworm AS builder-web
+RUN npm i -g yarn@1.22.22
+WORKDIR /builder
 COPY . .
 RUN make build-web
 
